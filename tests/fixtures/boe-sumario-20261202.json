@@ -1,0 +1,52 @@
+{
+  "status": {
+    "code": "200",
+    "text": "ok"
+  },
+  "data": {
+    "sumario": {
+      "metadatos": {
+        "publicacion": "BOE",
+        "fecha_publicacion": "20261202"
+      },
+      "diario": [
+        {
+          "numero": "299",
+          "seccion": [
+            {
+              "codigo": "2A",
+              "nombre": "II. Autoridades y personal. - A. Nombramientos, situaciones e incidencias",
+              "departamento": [
+                {
+                  "codigo": "1820",
+                  "nombre": "CONSEJO GENERAL DEL PODER JUDICIAL",
+                  "epigrafe": [
+                    {
+                      "nombre": "Nombramientos",
+                      "item": [
+                        {
+                          "identificador": "BOE-A-2026-25287",
+                          "control": "2026/18865",
+                          "titulo": "Acuerdo de 25 de noviembre de 2026, del Pleno del Consejo General del Poder Judicial, por el que se nombra Juez sustituto para el año judicial 2026/2027, en el ámbito del Tribunal Superior de Justicia de Castilla y León.",
+                          "url_pdf": {
+                            "szBytes": "191492",
+                            "szKBytes": "187",
+                            "pagina_inicial": "164510",
+                            "pagina_final": "164510",
+                            "texto": "https://www.boe.es/boe/dias/2026/12/02/pdfs/BOE-A-2026-25287.pdf"
+                          },
+                          "url_html": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25287",
+                          "url_xml": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-25287"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

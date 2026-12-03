@@ -2,7 +2,7 @@
 
 An event-driven pipeline for collecting and normalizing public data from Spain's BOE (Boletín Oficial del Estado). The API will accept processing jobs, return a job ID immediately, and use Pub/Sub to trigger a Python worker. The worker will persist normalized records and expose job status through the API.
 
-**Status:** Stage 1 — public repository, architecture, and official BOE daily-summary API validated. Application implementation is next; no hosted service or runnable application yet.
+**Status:** Stage 2 — runnable Python BOE source adapter with a minimized upstream response fixture and offline tests. The API, database, queue, and worker are not implemented; no hosted service exists.
 
 ## Why this project
 
@@ -38,8 +38,8 @@ sequenceDiagram
 
 | Component | Technologies |
 |---|---|
-| Ingestion API | NestJS, TypeScript, REST, Prisma |
-| Worker | Python, HTTP client, validation/normalization |
+| Ingestion API | NestJS, TypeScript, REST, Prisma *(planned)* |
+| Worker | Python, BOE adapter, validation/normalization |
 | Persistence | PostgreSQL |
 | Queue and deployment | Google Cloud Pub/Sub, Cloud Run |
 | Local development | Docker Compose, Pub/Sub emulator |
@@ -53,21 +53,56 @@ sequenceDiagram
 - Use least-privilege service accounts and environment/secret-manager configuration.
 - Keep sample fixtures synthetic or clearly licensed; never commit credentials or personal data.
 
+The committed BOE fixture is a minimized excerpt of the official response for 2026-12-02, retained to test the adapter offline. It includes public metadata and one entry, not a bulk copy of the daily bulletin. See [source notes](docs/source-api.md).
+
 ## Implementation plan
 
-1. **Completed — source validated:** BOE daily-summary API, date-based endpoint and JSON response; see [source notes](docs/source-api.md). Respect the official reuse conditions and use conservative request rates.
-2. **Define the contract:** job states, idempotency behavior, event schema, and API responses.
-3. **Build the local vertical slice:** NestJS API + PostgreSQL + Pub/Sub emulator + Python worker with one source adapter.
-4. **Test failure cases:** duplicate submissions, malformed source records, transient errors, retry exhaustion, dead-letter handling.
-5. **Deploy to GCP:** Cloud Run services, Pub/Sub topics/subscriptions, service accounts, CI/CD, logs and cost limits.
+1. **Completed — source validated:** BOE daily-summary API and reuse notes documented.
+2. **Completed — adapter prototype:** parse and normalize publication metadata and entries; test fixtures, date validation, single/list schema variants, and HTTP error mapping.
+3. **Next — job API and persistence:** define API contracts and add PostgreSQL-backed job/record persistence with idempotent upserts.
+4. **Then — asynchronous worker:** connect Pub/Sub, retry/dead-letter behavior, and end-to-end local tests.
+5. **Later — deployment:** Cloud Run, service accounts, CI/CD, observability, and cost controls.
 
 ## Tests and verification
 
-There is no application code or runnable command in this initial stage. Each milestone will add tested setup/run commands and automated tests. The project will not claim deployment until a working demo exists.
+Requires Python 3.11 or newer. From the repository root:
+
+```bash
+python -m venv .venv
+```
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install development tools and run offline checks:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m ruff check --no-cache .
+```
+
+The unit tests use the checked-in fixture and do not call the public BOE API. The adapter can be tried manually with:
+
+```python
+from datetime import date
+from open_data_pipeline.boe import BoeClient
+
+summary = BoeClient().get_daily_summary(date(2026, 12, 2))
+print(summary.publication, len(summary.records))
+```
 
 ## Limitations
 
-- The endpoint is validated, but its schema has not yet been implemented against committed fixtures.
+- The adapter currently normalizes daily-summary metadata and entry titles/identifiers; it does not fetch or archive full BOE legal texts.
+- The fixture covers a representative nested response, not every publication type or schema variation.
 - BOE response schema and reuse conditions may change; preserve provenance and validate upstream responses.
 - No production data has been collected or processed yet.
 - Cloud deployment can incur costs; local development will use emulators and Docker where possible.
