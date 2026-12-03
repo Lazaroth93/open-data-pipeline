@@ -2,11 +2,11 @@
 
 An event-driven pipeline for collecting and normalizing public data from Spain's BOE (Boletín Oficial del Estado). The API will accept processing jobs, return a job ID immediately, and use Pub/Sub to trigger a Python worker. The worker will persist normalized records and expose job status through the API.
 
-**Status:** Stage 0 — public repository and architecture; source/API validation and implementation are next. No hosted service or runnable application yet.
+**Status:** Stage 1 — public repository, architecture, and official BOE daily-summary API validated. Application implementation is next; no hosted service or runnable application yet.
 
 ## Why this project
 
-Public-data ingestion is a practical way to demonstrate API design, data collection, asynchronous processing, retries, idempotency, SQL persistence, and cloud deployment together. The first source will be an official BOE open-data feed/API, subject to validating its current format, terms, and rate limits before implementation.
+Public-data ingestion is a practical way to demonstrate API design, data collection, asynchronous processing, retries, idempotency, SQL persistence, and cloud deployment together. The first source is the official [BOE daily-summary API](https://www.boe.es/datosabiertos/api/api.php), which supports JSON and XML responses by publication date.
 
 ## My contribution
 
@@ -28,7 +28,7 @@ sequenceDiagram
     API->>Queue: Publish job event
     API-->>Client: 202 Accepted + job ID
     Queue->>Worker: Deliver event
-    Worker->>Source: Fetch official data
+    Worker->>Source: GET BOE daily summary (YYYYMMDD)
     Worker->>DB: Save normalized records + job status
     Client->>API: GET /v1/jobs/{id}
     API-->>Client: Job state and result summary
@@ -55,7 +55,7 @@ sequenceDiagram
 
 ## Implementation plan
 
-1. **Validate the source:** identify a stable BOE open-data API/feed, its schema, terms, and rate limits; record a small fixture and provenance.
+1. **Completed — source validated:** BOE daily-summary API, date-based endpoint and JSON response; see [source notes](docs/source-api.md). Respect the official reuse conditions and use conservative request rates.
 2. **Define the contract:** job states, idempotency behavior, event schema, and API responses.
 3. **Build the local vertical slice:** NestJS API + PostgreSQL + Pub/Sub emulator + Python worker with one source adapter.
 4. **Test failure cases:** duplicate submissions, malformed source records, transient errors, retry exhaustion, dead-letter handling.
@@ -67,12 +67,15 @@ There is no application code or runnable command in this initial stage. Each mil
 
 ## Limitations
 
-- The BOE source endpoint and ingestion scope have not yet been validated.
+- The endpoint is validated, but its schema has not yet been implemented against committed fixtures.
+- BOE response schema and reuse conditions may change; preserve provenance and validate upstream responses.
 - No production data has been collected or processed yet.
 - Cloud deployment can incur costs; local development will use emulators and Docker where possible.
 
 ## References
 
+- [BOE open-data API documentation](https://www.boe.es/datosabiertos/api/api.php)
+- [BOE reuse conditions](https://www.boe.es/informacion/aviso_legal/index.php#reutilizacion)
 - [Google Cloud Run + Pub/Sub Python sample](https://github.com/GoogleCloudPlatform/python-docs-samples/tree/main/run/pubsub)
 - [FastAPI + Cloud Run + Pub/Sub example](https://github.com/TobKed/fastapi_cloudrun_pubsub) — architectural reference only; not copied and not treated as production-ready.
 - [Cloud Run Pub/Sub pull worker example](https://github.com/GoogleCloudPlatform/cloud-run-pubsub-pull) — advanced scaling reference.

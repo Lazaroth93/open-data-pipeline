@@ -1,6 +1,6 @@
 # Event contract (draft)
 
-This is the initial design contract, not an implemented schema. Revise it after validating the BOE source and before wiring the queue.
+This is the initial design contract, not an implemented schema. Revise it after implementing and testing the BOE adapter, before wiring the queue.
 
 ## Job submission
 
@@ -12,7 +12,7 @@ This is the initial design contract, not an implemented schema. Revise it after 
 {
   "schema_version": 1,
   "job_id": "uuid",
-  "source": "boe",
+  "source": "boe-daily-summary",
   "range": {
     "from": "YYYY-MM-DD",
     "to": "YYYY-MM-DD"
